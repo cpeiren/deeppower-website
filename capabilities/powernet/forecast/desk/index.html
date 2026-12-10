@@ -6,125 +6,41 @@
 <title>ERCOT Forecast Desk | DeepPower Technology</title>
 <meta name="description" content="Replay of every hourly ERCOT price forecast run of 2025, scored against the realized price.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/term.css">
 <style>
-/* Layout: one working screen. Run controls on top, price chart and hourly table in the
-   main column, run summary and dispatch planner in a fixed right rail. */
-:root {
-  --bg: #F3F4F6; --surface: #FFFFFF; --ink: #15191E; --ink-2: #4A535E; --muted: #717B87;
-  --line: #D9DDE2; --grid: #E8EBEE;
-  --fc: #1F5FA8; --fc-80: #D9E6F4; --fc-40: #B3CEEA;
-  --pick: #B4530A; --pick-bg: #F8E6D6;
-  --flag: #C62828; --flag-bg: #FBE9E7; --base-2: #A3ABB5;
-  --sans: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
-  --mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #101316; --surface: #171B1F; --ink: #E6E9EC; --ink-2: #AEB6BF; --muted: #838C96;
-  --line: #2B3138; --grid: #22272D;
-  --fc: #5A96DB; --fc-80: #1C3049; --fc-40: #284B76;
-  --pick: #D07F2A; --pick-bg: #3A2A18;
-  --flag: #EF6B5E; --flag-bg: #3A1F1C; --base-2: #5B636D; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #101316; --surface: #171B1F; --ink: #E6E9EC; --ink-2: #AEB6BF; --muted: #838C96;
-  --line: #2B3138; --grid: #22272D;
-  --fc: #5A96DB; --fc-80: #1C3049; --fc-40: #284B76;
-  --pick: #D07F2A; --pick-bg: #3A2A18;
-  --flag: #EF6B5E; --flag-bg: #3A1F1C; --base-2: #5B636D; color-scheme: dark }
-
-* { box-sizing: border-box }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans) }
-.wrap { max-width: 1320px; margin: 0 auto; padding-block: 0 40px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
-.num { font-family: var(--mono); font-variant-numeric: tabular-nums }
-button, select, input { font: inherit; color: inherit }
-:focus-visible { outline: 2px solid var(--fc); outline-offset: 1px }
-
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 14px; border-bottom: 1px solid var(--line) }
-.top h1 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: 0.01em }
-.mode { font-size: 12px; color: var(--pick); border: 1px solid var(--pick); padding: 1px 8px; border-radius: 2px }
-.tabs { display: flex; gap: 4px; margin-left: auto }
-.tabs a { padding: 5px 12px; color: var(--ink-2); text-decoration: none; border-radius: 2px; border: 1px solid transparent }
-.tabs a[aria-current="page"] { color: var(--ink); background: var(--surface); border-color: var(--line); font-weight: 500 }
-.note { margin: 12px 0 0; color: var(--ink-2); font-size: 13px; max-width: 110ch }
-
-.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; padding-block: 16px }
-.field { display: flex; flex-direction: column; gap: 3px }
-.field > span, .label { font-size: 12px; color: var(--muted) }
-input[type="date"], select, input[type="number"] { height: 32px; padding: 0 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px }
-.btns { display: flex; gap: 4px }
-.btn { height: 32px; padding: 0 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; cursor: pointer }
-.btn:hover { border-color: var(--ink-2) }
-.btn.primary { background: var(--ink); color: var(--surface); border-color: var(--ink) }
-.check { display: flex; align-items: center; gap: 6px; height: 32px }
-
-.desk { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start }
-.col { display: flex; flex-direction: column; gap: 16px; min-width: 0 }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 3px; padding: 14px 16px; min-width: 0 }
-.panel h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600 }
-.panel .sub { margin: 0 0 10px; font-size: 12px; color: var(--muted) }
-
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--ink-2); margin-bottom: 6px }
-.legend span { display: inline-flex; align-items: center; gap: 6px }
-.sw { display: inline-block; width: 18px; height: 10px }
-.sw.line { height: 2px }
-.chart { position: relative }
-.chart svg { display: block; width: 100%; overflow: visible }
-.chart text { font: 11px var(--mono); fill: var(--muted) }
-.chart text.strong { fill: var(--ink); font-weight: 500 }
-.tip { position: absolute; top: 4px; pointer-events: none; background: var(--surface); border: 1px solid var(--line);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); padding: 8px 10px; font-size: 12px; min-width: 170px; border-radius: 2px; z-index: 2 }
-.tip b { display: block; margin-bottom: 4px; font-weight: 600 }
-.tip div { display: flex; justify-content: space-between; gap: 16px; color: var(--ink-2) }
-
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; margin: 0 }
-.kv dt { color: var(--ink-2) }
-.kv dd { margin: 0; text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums }
-.kv dd small { display: block; color: var(--muted); font-size: 11px }
-.kv .risk { color: var(--flag); font-weight: 500 }
-.rule { border: 0; border-top: 1px solid var(--line); margin: 12px 0 }
-.plan-form { display: flex; gap: 10px; margin-bottom: 12px }
+/* Desk layout: command bar and function tabs on top; chart and hourly table in the main
+   column; run summary and dispatch planner in a right rail. Look comes from term.css. */
+.wrap { padding: 8px max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 8px; align-items: start }
+.col { display: flex; flex-direction: column; gap: 8px }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.scroll { max-height: 360px; border-top: 1px solid var(--line) }
+.plan-form { display: flex; gap: 8px; margin-bottom: 10px }
 .plan-form .field { flex: 1 }
 .plan-form select, .plan-form input { width: 100% }
-.fine { font-size: 12px; color: var(--muted); margin: 10px 0 0 }
-
-.scroll { overflow: auto; max-height: 380px; border-top: 1px solid var(--line) }
-table { border-collapse: collapse; width: 100%; font-size: 13px }
-th, td { padding: 5px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--grid) }
-th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--line) }
-th:first-child, td:first-child { text-align: left }
-td { font-family: var(--mono); font-variant-numeric: tabular-nums }
-tr.picked td:first-child { box-shadow: inset 3px 0 0 var(--pick) }
-.chip { font: 11px var(--sans); padding: 1px 6px; border-radius: 2px; color: var(--flag); background: var(--flag-bg) }
-.chip.pick { color: var(--pick); background: var(--pick-bg) }
-
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-block: 16px }
-.stat { border-top: 2px solid var(--ink); padding-top: 10px }
-.stat .big { font: 500 28px/1.1 var(--mono); font-variant-numeric: tabular-nums }
-.stat p { margin: 4px 0 0; color: var(--ink-2); font-size: 13px }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
-.prose { color: var(--ink-2); max-width: 75ch; margin: 8px 0 0 }
-#load { padding: 40px 0; color: var(--ink-2) }
-
-@media (max-width: 960px) {
-  .desk, .two { grid-template-columns: minmax(0, 1fr) }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .tabs { margin-left: 0 }
-}
+tr.picked td:first-child { box-shadow: inset 2px 0 0 var(--ink-2); padding-left: 8px }
+.note { margin: 0; padding: 6px 0; color: var(--ink-2); font: 13px/1.45 var(--sans); max-width: 110ch }
+#load { padding: 40px 0; color: var(--muted) }
+.status { margin: 8px -10px 0 }
+.appbar .mark { flex: none }
+@media (max-width: 960px) { .desk, .two { grid-template-columns: minmax(0, 1fr) } }
 </style>
 
 </head>
 <body>
+<header class="appbar">
+  <span class="mark">DP</span>
+  <span class="crumbs"><a href="/capabilities/powernet/">PowerNet</a> / <b>ERCOT price forecast</b></span>
+  <span class="badge"><i class="dot acc"></i>Replay of 2025 backtest</span>
+  <span class="sp"></span>
+  <span class="meta">ERCOT System Lambda, <b>$/MWh</b>, CST</span>
+</header>
+<nav class="tabs" aria-label="Views">
+  <a href="#forecast" id="tab-forecast">Forecast</a>
+  <a href="#record" id="tab-record">Track record</a>
+</nav>
 <div class="wrap">
-  <header class="top">
-    <a href="/capabilities/powernet/" style="font:12px var(--mono);color:var(--muted);text-decoration:none;letter-spacing:.08em">&larr; POWERNET</a>
-    <h1>ERCOT Forecast Desk</h1>
-    <span class="mode">Replay: 2025 backtest</span>
-    <nav class="tabs" aria-label="Views">
-      <a href="#forecast" id="tab-forecast">Forecast</a>
-      <a href="#record" id="tab-record">Track record</a>
-    </nav>
-  </header>
 
   <p id="load">Loading 2025 forecast runs...</p>
 
@@ -147,7 +63,7 @@ tr.picked td:first-child { box-shadow: inset 3px 0 0 var(--pick) }
     <div class="desk">
       <div class="col">
         <section class="panel">
-          <h2>Real-time price forecast, next 48 hours</h2>
+          <h2>Price forecast, next 48 hours <span class="r">real-time System Lambda</span></h2>
           <p class="sub" id="fan-sub"></p>
           <div class="legend">
             <span><i class="sw line" style="background:var(--fc)"></i>Median forecast</span>
@@ -161,9 +77,8 @@ tr.picked td:first-child { box-shadow: inset 3px 0 0 var(--pick) }
           <p class="fine" id="fan-note"></p>
         </section>
         <section class="panel">
-          <h2>Hourly detail</h2>
-          <p class="sub">$/MWh. Each row is the hour starting at the time shown.</p>
-          <div class="scroll"><table id="hours"></table></div>
+          <h2>Hourly detail <span class="r">$/MWh, hour starting</span></h2>
+                    <div class="scroll"><table id="hours"></table></div>
         </section>
       </div>
 
@@ -174,9 +89,8 @@ tr.picked td:first-child { box-shadow: inset 3px 0 0 var(--pick) }
           <dl class="kv" id="run-kv"></dl>
         </section>
         <section class="panel">
-          <h2>Dispatch planner</h2>
-          <p class="sub">Picks hours in the next 24 using the median forecast.</p>
-          <div class="plan-form">
+          <h2>Dispatch planner <span class="r">next 24 h, median</span></h2>
+                    <div class="plan-form">
             <label class="field"><span>Asset</span>
               <select id="plan-mode"><option value="load">Flexible load</option><option value="battery">Battery, one cycle</option></select></label>
             <label class="field"><span id="plan-hours-label">Run hours</span>
@@ -223,6 +137,12 @@ tr.picked td:first-child { box-shadow: inset 3px 0 0 var(--pick) }
       </section>
     </div>
   </main>
+  <footer class="status">
+    <span><i class="dot acc"></i>Replay</span>
+    <span>Every hourly forecast run of 2025</span>
+    <span>Scored against ERCOT System Lambda</span>
+    <span>Horizon 48 h</span>
+  </footer>
 </div>
 
 <script>
