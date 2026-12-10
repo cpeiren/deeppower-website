@@ -57,7 +57,7 @@ header.top {
 }
 header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 76px; }
 .mark { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.22em; }
-.mark svg { width: 20px; height: 20px; display: block; }
+.mark svg { width: 24px; height: 24px; display: block; }
 nav.links { display: flex; gap: 36px; }
 nav.links a {
   position: relative;
@@ -413,3 +413,50 @@ html.leaving::after { animation: sweep .6s var(--ease) forwards; }
 .loopkey.wide li { grid-template-columns: 220px minmax(0, 1fr); }
 .loopwrap > .label { align-self: start; padding-top: 18px; }
 @media (max-width: 900px) { .loopkey.wide li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* Landing hero: percolation lattice that settles into the mark */
+.head.home .lat { position: absolute; right: max(24px, calc((100vw - var(--max)) / 2 + 24px)); top: 50%; transform: translateY(-46%); width: min(36vw, 480px); }
+.head.home .lattice { display: block; width: 100%; aspect-ratio: 1 / 1; cursor: crosshair; }
+.head.home .tele { display: flex; justify-content: space-between; margin: 10px 8% 0; padding-top: 8px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.head.home .wrap { position: relative; z-index: 1; }
+@media (max-width: 900px) {
+  .head.home .lat { top: 96px; right: 50%; transform: translateX(50%); width: min(86vw, 420px); opacity: .28; }
+  .head.home .tele { display: none; }
+}
+
+/* Landing: hero copy, scroll-driven critical path, selected work, closing */
+.tele { display: flex; justify-content: space-between; margin: 10px 8% 0; padding-top: 8px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.head.home .label + h1 { margin-top: 22px; }
+.head.home .lede { margin-top: 28px; max-width: 34rem; font-size: 1.12rem; color: var(--muted); }
+.head.home .btns { margin-top: 36px; }
+.cp { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; margin-top: 72px; }
+.cp-lat { position: sticky; top: 14vh; align-self: start; }
+.cp-lat canvas { display: block; width: 100%; aspect-ratio: 1 / 1; }
+.cp-steps { list-style: none; margin: 0; padding: 0; }
+.cp-steps li { min-height: 64vh; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid var(--rule); opacity: .32; transition: opacity .5s var(--ease); }
+.cp-steps li:last-child { border-bottom: 1px solid var(--rule); }
+.cp-steps li.on { opacity: 1; }
+.cp-steps .k { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--muted); }
+.cp-steps h3 { margin: 14px 0 0; font-size: clamp(1.6rem, 3.2vw, 2.7rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
+.cp-steps p { margin-top: 16px; max-width: 30rem; color: var(--muted); }
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); }
+.note { display: flex; flex-direction: column; gap: 14px; min-height: 250px; padding: 28px; border-left: 1px solid var(--line); transition: background .2s; }
+.note:first-child { border-left: 0; }
+.note:hover { background: #111317; }
+.note .k, .note .go { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.note b { font-weight: 500; font-size: 1.35rem; letter-spacing: -0.015em; line-height: 1.2; }
+.note .t { color: var(--muted); font-size: 0.95rem; }
+.note .go { margin-top: auto; color: var(--fg); }
+.closing h2 { font-size: clamp(2.4rem, 6vw, 5.2rem); letter-spacing: -0.035em; line-height: 1.02; max-width: 14ch; }
+.closing .cta { margin-top: 40px; }
+@media (max-width: 900px) {
+  .cp { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 48px; }
+  .cp-lat { top: 64px; z-index: 2; background: var(--ink); padding: 8px 0 16px; margin-inline: calc(50% - 50vw); }
+  .cp-lat canvas { width: min(64vw, 300px); margin: 0 auto; }
+  .cp-lat .tele { display: none; }
+  .cp-steps li { min-height: 52vh; }
+  .notes { grid-template-columns: minmax(0, 1fr); }
+  .note { border-left: 0; border-top: 1px solid var(--line); min-height: 0; }
+  .note:first-child { border-top: 0; }
+}
+.paper + .closing { padding-top: 112px; }
