@@ -380,3 +380,36 @@ html.leaving::after { animation: sweep .6s var(--ease) forwards; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Research loop: six steps on a circle with a travelling pulse */
+.loopwrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.loop { display: block; width: 100%; max-width: 440px; height: auto; overflow: visible; }
+.loop .arcs path { fill: none; stroke: #5b616b; stroke-width: 1.2; }
+.loop marker path { fill: #5b616b; }
+.loop .nd rect { fill: var(--ink); stroke: #3a3f47; stroke-width: 1; rx: 2; transition: fill .3s; }
+.loop .nd text { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--muted); }
+.loop .nd { animation: loopnd 9s linear infinite; }
+.loop .nd.dream rect { fill: var(--fg); stroke: var(--fg); }
+.loop .nd.dream text { fill: var(--ink); font-weight: 500; }
+.loop .pulse { fill: var(--fg); }
+.loop .ctr { font-family: var(--display); font-size: 14px; fill: var(--muted); }
+@keyframes loopnd { 0%, 12% { filter: brightness(2.2); } 20%, 100% { filter: none; } }
+.loopkey { list-style: none; margin: 0; padding: 0; counter-reset: lk; }
+.loopkey li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 24px; padding-block: 16px; border-top: 1px solid var(--rule); align-items: baseline; }
+.loopkey li:last-child { border-bottom: 1px solid var(--rule); }
+.loopkey b { font-weight: 500; font-size: 1.15rem; letter-spacing: -0.01em; }
+.loopkey li:last-child b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px; background: var(--fg); vertical-align: middle; }
+.loopkey span { color: var(--sub); }
+.pane-body .loopwrap { gap: 40px; }
+.pane-body svg.loop text.ctr { font-family: var(--display); font-size: 14px; }
+@media (max-width: 900px) {
+  .loopwrap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .loop { margin-inline: auto; max-width: 340px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loop .pulse { display: none; }
+  .loop .nd { animation: none; }
+}
+.loopkey.wide li { grid-template-columns: 220px minmax(0, 1fr); }
+.loopwrap > .label { align-self: start; padding-top: 18px; }
+@media (max-width: 900px) { .loopkey.wide li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
